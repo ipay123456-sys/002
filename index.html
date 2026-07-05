@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truku 祖靈之眼的心靈織路 - 族語與 SEL 互動遊戲</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Custom Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        trukuRed: '#A31D1D',
+                        trukuDark: '#1E1E24',
+                        trukuCream: '#FDFBF7',
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 傳統菱形織紋背景動畫 */
+        .bg-pattern {
+            background-color: #fdfbf7;
+            background-image:  linear-gradient(135deg, #a31d1d 25%, transparent 25%), linear-gradient(225deg, #a31d1d 25%, transparent 25%), linear-gradient(45deg, #a31d1d 25%, transparent 25%), linear-gradient(315deg, #a31d1d 25%, #fdfbf7 25%);
+            background-position:  40px 0, 40px 0, 0 0, 0 0;
+            background-size: 80px 80px;
+            background-repeat: repeat;
+            opacity: 0.04;
+        }
+        /* 菱形卡片設計 */
+        .dowriq-shape {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+    </style>
+</head>
+<body class="bg-trukuCream text-trukuDark font-sans min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+    <!-- 背景圖樣層 -->
+    <div class="absolute inset-0 bg-pattern pointer-events-none z-0"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-trukuRed text-white shadow-md z-10 sticky top-0">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <!-- SVG 祖靈之眼 Logo -->
+                <svg class="w-8 h-8 fill-current" viewBox="0 0 100 100">
+                    <polygon points="50,5 95,50 50,95 5,50" />
+                    <polygon points="50,25 75,50 50,75 25,50" class="text-trukuCream" />
+                    <circle cx="50" cy="50" r="10" />
+                </svg>
+                <span class="font-bold tracking-wider text-lg md:text-xl">Truku 祖靈之眼的心靈織路</span>
+            </div>
+            <div id="game-score-display" class="hidden items-center bg-black/30 px-3 py-1 rounded-full text-sm">
+                <span>🌟 織路能量：<strong id="score-val">0</strong></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要遊戲視窗 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto p-4 z-10 flex flex-col justify-center">
+
+        <!-- 歡迎/角色設定畫面 -->
+        <section id="screen-welcome" class="bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-trukuRed transition-all duration-300">
+            <div class="text-center mb-6">
+                <span class="bg-trukuRed/10 text-trukuRed px-3 py-1 rounded-full text-sm font-semibold tracking-wide">太魯閣族語第 5 課 × SEL 社會情緒學習</span>
+                <h1 class="text-2xl md:text-3xl font-black mt-2 text-trukuRed">Malu su hug!（大家好嗎！）</h1>
+                <p class="text-gray-600 mt-2 text-sm md:text-base">歡迎來到心靈織路。在開始說族語前，讓我們像織布上的「Dowriq（祖靈之眼）」一樣，看清並擁抱自己現在的心情吧！</p>
+            </div>
+
+            <!-- 輸入姓名與選擇角色 -->
+            <div class="space-y-6 max-w-md mx-auto">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">🏷️ 你的名字（可輸入中文或族語名）：</label>
+                    <input type="text" id="player-name" placeholder="例如：Ipay / 小勇士" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-trukuRed transition-colors text-center font-bold text-lg">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">👤 選擇你在部落中的代表身分：</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button type="button" onclick="selectGender('snaw')" id="btn-gender-snaw" class="gender-btn border-2 border-gray-200 rounded-xl p-4 flex flex-col items-center hover:border-trukuRed transition-all bg-gray-50">
+                            <span class="text-4xl mb-1">🏹</span>
+                            <span class="font-bold text-lg">snaw</span>
+                            <span class="text-xs text-gray-500">小勇士 (男生)</span>
+                        </button>
+                        <button type="button" onclick="selectGender('kuyuh')" id="btn-gender-kuyuh" class="gender-btn border-2 border-gray-200 rounded-xl p-4 flex flex-col items-center hover:border-trukuRed transition-all bg-gray-50">
+                            <span class="text-4xl mb-1">🌸</span>
+                            <span class="font-bold text-lg">kuyuh</span>
+                            <span class="text-xs text-gray-500">小織女 (女生)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="startGame()" class="w-full bg-trukuRed hover:bg-red-800 text-white font-black py-4 rounded-xl shadow-lg transform hover:-translate-y-0.5 transition-all text-lg tracking-wider">
+                    開始我們的心靈織路！ 👉
+                </button>
+            </div>
+        </section>
+
+        <!-- 關卡一：今日情緒 Check-In 與心靈織布 -->
+        <section id="screen-checkin" class="hidden bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-trukuRed transition-all duration-300">
+            <div class="text-center mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-trukuRed">第一關：祖靈之眼的心情調色盤</h2>
+                <p class="text-gray-600 text-sm mt-1">選一個符合你當下心情的小萌娃臉譜，讓我們為你的「心靈編織板」上色！</p>
+            </div>
+
+            <!-- 情緒三選一 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- 太陽臉 -->
+                <button onclick="selectMood('hmawse', 'yellow')" class="mood-card border-2 border-gray-200 rounded-xl p-5 hover:border-yellow-400 hover:shadow-lg transition-all text-center flex flex-col items-center bg-yellow-50/20">
+                    <div class="w-16 h-16 rounded-full bg-yellow-100 flex items-center justify-center text-3xl mb-3">☀️</div>
+                    <span class="font-bold text-yellow-700 text-lg">太陽臉 (Hmawse)</span>
+                    <span class="text-xs text-yellow-600 bg-yellow-100 px-2 py-0.5 rounded-full mt-1">喜悅 / 能量滿滿</span>
+                    <p class="text-xs text-gray-500 mt-2">心情就像彩虹一樣亮麗，充滿活力與朝氣！</p>
+                </button>
+                <!-- 烏雲臉 -->
+                <button onclick="selectMood('mskgiyay', 'blue')" class="mood-card border-2 border-gray-200 rounded-xl p-5 hover:border-blue-400 hover:shadow-lg transition-all text-center flex flex-col items-center bg-blue-50/20">
+                    <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center text-3xl mb-3">🌧️</div>
+                    <span class="font-bold text-blue-700 text-lg">烏雲臉 (Mskgiyay)</span>
+                    <span class="text-xs text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full mt-1">累累 / 想哭 / 委屈</span>
+                    <p class="text-xs text-gray-500 mt-2">有點沒精神，或是心裡正下著一場溫柔的小雨。</p>
+                </button>
+                <!-- 火山臉 -->
+                <button onclick="selectMood('msqari', 'red')" class="mood-card border-2 border-gray-200 rounded-xl p-5 hover:border-red-400 hover:shadow-lg transition-all text-center flex flex-col items-center bg-red-50/20">
+                    <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center text-3xl mb-3">🌋</div>
+                    <span class="font-bold text-red-700 text-lg">火山臉 (Msqari)</span>
+                    <span class="text-xs text-red-600 bg-red-100 px-2 py-0.5 rounded-full mt-1">火大 / 生氣 / 焦慮</span>
+                    <p class="text-xs text-gray-500 mt-2">就像山上跑太快的野豬，讓你想大吼宣洩！</p>
+                </button>
+            </div>
+
+            <!-- 動態情緒編織畫布 (Dowriq 祖靈之眼) -->
+            <div id="weaving-container" class="hidden flex-col items-center border-t pt-6">
+                <h3 class="font-bold text-gray-700 mb-2">🧶 點擊祖靈之眼，織出你的心情絲線！</h3>
+                <div class="relative w-64 h-64 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-center cursor-pointer shadow-inner" id="canvas-wrapper" onclick="addWeaveLine()">
+                    <canvas id="dowriq-canvas" width="240" height="240" class="absolute z-10"></canvas>
+                    <div class="absolute text-center select-none pointer-events-none z-20 text-xs text-gray-400 flex flex-col items-center">
+                        <span>點擊織網區</span>
+                        <span class="text-lg">👇</span>
+                    </div>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 text-center">你已編織了 <span id="weave-count" class="font-bold text-trukuRed">0</span> 條情感絲線。點擊越多，代表你對自己情緒的探索越深喔！</p>
+
+                <div class="mt-6 w-full max-w-sm">
+                    <button onclick="goToSentenceStage()" class="w-full bg-trukuRed hover:bg-red-800 text-white font-bold py-3 rounded-xl transition-all shadow">
+                        織好了！開始進行語音大聲公 🗣️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 關卡二：大聲宣告身分與心情 (句子排序) -->
+        <section id="screen-sentence" class="hidden bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-trukuRed transition-all duration-300">
+            <div class="text-center mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-trukuRed">第二關：大聲宣告你的心靈色彩</h2>
+                <p class="text-gray-600 text-sm mt-1">請將下方的太魯閣族語詞彙拼湊成正確的自我介紹，完成你的「身分宣告」！</p>
+            </div>
+
+            <!-- 句子目標範本提示 -->
+            <div class="bg-trukuRed/5 p-4 rounded-xl mb-6 text-center">
+                <span class="text-xs font-bold text-trukuRed block mb-1">💡 太魯閣族語宣告公式：</span>
+                <p class="text-sm md:text-base font-medium text-gray-800">
+                    「我是 <span class="text-trukuRed font-bold" id="formula-name">[名字]</span>，我是 <span class="text-trukuRed font-bold" id="formula-gender">[男生/女生]</span>，今天我是 <span class="text-trukuRed font-bold" id="formula-mood">[開心/累累/火大]</span> 的小萌娃。」
+                </p>
+            </div>
+
+            <!-- 拼接句子拖曳/點擊區 -->
+            <div class="space-y-6">
+                <!-- 玩家已排好的句子 -->
+                <div class="min-h-[60px] p-3 bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-wrap gap-2 items-center justify-center" id="sentence-dropzone">
+                    <!-- 點選的詞彙會掉落在此處 -->
+                    <p id="dropzone-placeholder" class="text-gray-400 text-sm">請點擊下方的拼圖詞彙...</p>
+                </div>
+
+                <!-- 詞彙庫 (打散) -->
+                <div>
+                    <span class="text-xs font-bold text-gray-500 block mb-2">🧩 點擊詞彙加入句子中：</span>
+                    <div class="flex flex-wrap gap-2 justify-center" id="word-pool">
+                        <!-- 動態生成詞彙卡 -->
+                    </div>
+                </div>
+
+                <!-- 重設按鈕 -->
+                <div class="flex justify-center space-x-4">
+                    <button onclick="resetSentence()" class="px-4 py-2 text-sm font-semibold text-gray-600 hover:text-trukuRed transition-colors">
+                        🔄 重新排列
+                    </button>
+                    <button onclick="checkSentenceResult()" class="px-6 py-2.5 bg-trukuRed text-white font-bold rounded-xl hover:bg-red-800 transition-all shadow">
+                        確定宣告！ 👍
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 關卡三：溫柔的 Uxay 同理心挑戰 -->
+        <section id="screen-empathy" class="hidden bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-trukuRed transition-all duration-300">
+            <div class="text-center mb-6">
+                <h2 class="text-xl md:text-2xl font-bold text-trukuRed">第三關：Uxay 部落暖心大作戰！</h2>
+                <p class="text-gray-600 text-sm mt-1">營地裡有幾位小夥伴正被「火山臉」或「烏雲臉」困擾。讓我們用族語溫柔地安慰他們！</p>
+            </div>
+
+            <!-- 夥伴心情與安慰挑戰 -->
+            <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 max-w-lg mx-auto text-center flex flex-col items-center">
+                <!-- 小夥伴角色圖示與對白 -->
+                <div class="relative mb-4">
+                    <div id="partner-avatar" class="w-24 h-24 rounded-full bg-red-100 flex items-center justify-center text-5xl shadow-md border-4 border-white">🌋</div>
+                    <span id="partner-name" class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-trukuRed text-white text-xs px-2 py-0.5 rounded-full font-bold">小朋 (snaw)</span>
+                </div>
+
+                <div class="mb-6">
+                    <p class="text-xs text-gray-400 font-bold tracking-wider">❗ 小夥伴的煩惱：</p>
+                    <p id="partner-trouble" class="text-lg font-bold text-gray-700 mt-1">「山上的山豬跑太快抓不到，我好火大！」</p>
+                </div>
+
+                <!-- 點擊安慰按鈕 -->
+                <div class="w-full space-y-3">
+                    <p class="text-sm text-gray-500">快點擊正確的部落安慰語句，把好能量傳遞給他：</p>
+                    <button onclick="giveEmpathyComfort()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-6 rounded-2xl shadow-md hover:-translate-y-0.5 transform transition-all text-lg flex items-center justify-center space-x-2">
+                        <span>🗣️ 「Uxay o, isu o Malu su balay!」</span>
+                    </button>
+                    <p class="text-xs text-gray-400">（不哭不氣喔，其實你也是很棒的！）</p>
+                </div>
+            </div>
+
+            <!-- 進度條 -->
+            <div class="max-w-xs mx-auto mt-6">
+                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>療癒部落小夥伴進度：</span>
+                    <span id="empathy-progress-text">0 / 3</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="empathy-progress-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 遊戲結束/結算畫面 -->
+        <section id="screen-end" class="hidden bg-white rounded-2xl p-6 md:p-8 shadow-xl border-t-8 border-emerald-600 transition-all duration-300 text-center">
+            <div class="w-24 h-24 mx-auto rounded-full bg-emerald-100 flex items-center justify-center text-5xl mb-4">👑</div>
+            <h2 class="text-2xl md:text-3xl font-black text-emerald-700">Mhuway su balay! (真的謝謝大家)</h2>
+            <p class="text-gray-600 mt-2 text-sm md:text-base">你成功完成了這次的心靈織路！</p>
+
+            <!-- 結算心情總結 -->
+            <div class="my-6 p-6 bg-emerald-50/50 rounded-2xl border border-emerald-100 max-w-md mx-auto text-left">
+                <h3 class="font-bold text-emerald-800 border-b border-emerald-100 pb-2 mb-3 flex items-center">
+                    <span>📜 你的心靈織布成果報告</span>
+                </h3>
+                <ul class="space-y-3 text-sm text-gray-700">
+                    <li>🎖️ <strong>心靈探險家：</strong> <span id="end-player-name" class="font-bold"></span> (<span id="end-player-gender" class="text-xs bg-gray-200 px-1.5 py-0.5 rounded"></span>)</li>
+                    <li>🎨 <strong>出發時的心情：</strong> <span id="end-player-mood" class="font-bold text-trukuRed"></span></li>
+                    <li>🕸️ <strong>編織情感線：</strong> 織出了 <span id="end-weave-count" class="font-bold text-emerald-600">0</span> 條能量線</li>
+                    <li>💖 <strong>部落療癒貢獻：</strong> 成功安慰了 <span class="font-bold text-emerald-600">3</span> 位被烏雲或火山包圍的小萌娃！</li>
+                </ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4 max-w-sm mx-auto">
+                <button onclick="restartGame()" class="w-full bg-trukuRed hover:bg-red-800 text-white font-bold py-3 px-6 rounded-xl transition-all shadow">
+                    🔄 重新編織一次
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部資訊與聲明 -->
+    <footer class="bg-trukuDark text-gray-400 py-6 text-center text-xs mt-8 z-10">
+        <div class="max-w-4xl mx-auto px-4 space-y-2">
+            <p>太魯閣族小勇士與小織女的專屬心靈避風港 🛖</p>
+            <p class="text-gray-600">織路編織使用 HTML5 Canvas 渲染技術 · 自我情緒調節訓練 · 社會同理心引導</p>
+        </div>
+    </footer>
+
+    <!-- 自訂彈出式訊息視窗 (取代 alert) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border-t-4 border-trukuRed transform transition-all scale-95 duration-300">
+            <div id="modal-icon" class="text-4xl mb-3">💡</div>
+            <h3 id="modal-title" class="text-lg font-bold text-trukuDark mb-2">提醒</h3>
+            <p id="modal-desc" class="text-sm text-gray-600 mb-6"></p>
+            <button onclick="closeModal()" id="modal-btn" class="bg-trukuRed hover:bg-red-800 text-white font-bold py-2.5 px-6 rounded-xl w-full shadow-md transition-colors">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- 遊戲邏輯 JS -->
+    <script>
+        // --- 全域狀態管理 ---
+        let state = {
+            name: '',
+            gender: '', // 'snaw' (boy) or 'kuyuh' (girl)
+            mood: '',   // 'hmawse', 'mskgiyay', 'msqari'
+            moodColor: '#A31D1D', // 預設紅
+            weaveLines: 0,
+            score: 0,
+            empathyStage: 0, // 0 to 3
+            collectedWords: [],
+            correctSentence: []
+        };
+
+        // 預設關卡三夥伴資料
+        const partners = [
+            { name: '小凱 (snaw)', avatar: '🌋', trouble: '「我剛剛在山上跑太快抓不到山豬，肚子好餓心裡好火大！」', mood: '火山臉' },
+            { name: '阿美 (kuyuh)', avatar: '🌧️', trouble: '「昨晚幫媽媽整理編織線整理到睡著，今天頭好痛累累的...」', mood: '烏雲臉' },
+            { name: '小吉 (snaw)', avatar: '🌋', trouble: '「剛才在路上摔了一跤，獵刀髒掉了，覺得今天很不順心...」', mood: '火山臉' }
+        ];
+
+        // --- 音效產生器 (Web Audio API) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    // 悅耳的上升和弦
+                    const now = audioCtx.currentTime;
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15); // E5
+                    osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.3); // G5
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'error') {
+                    // 低沉的錯誤聲
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'click') {
+                    // 輕巧的點擊聲
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(1000, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'heal') {
+                    // 溫暖的和緩音效
+                    const now = audioCtx.currentTime;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now); // A4
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.4); // A5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch (e) {
+                console.log('音效撥放暫不受瀏覽器支持或需使用者先與網頁互動。', e);
+            }
+        }
+
+        // --- 自訂 Modal 控制 ---
+        function showModal(title, desc, icon = '💡') {
+            document.getElementById('modal-icon').innerText = icon;
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-desc').innerText = desc;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            playSound('click');
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // --- 畫面切換輔助 ---
+        function showScreen(screenId) {
+            const screens = ['screen-welcome', 'screen-checkin', 'screen-sentence', 'screen-empathy', 'screen-end'];
+            screens.forEach(s => {
+                const el = document.getElementById(s);
+                if (s === screenId) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- 角色選擇設定 ---
+        function selectGender(gender) {
+            playSound('click');
+            state.gender = gender;
+            document.querySelectorAll('.gender-btn').forEach(btn => {
+                btn.classList.remove('border-trukuRed', 'bg-red-50/50', 'ring-2', 'ring-trukuRed/20');
+            });
+            const targetBtn = document.getElementById(`btn-gender-${gender}`);
+            targetBtn.classList.add('border-trukuRed', 'bg-red-50/50', 'ring-2', 'ring-trukuRed/20');
+        }
+
+        function startGame() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            if (!nameInput) {
+                playSound('error');
+                showModal('哈囉！小勇士/小織女', '請輸入你的名字，讓我們認識你喔！', '✍️');
+                return;
+            }
+            if (!state.gender) {
+                playSound('error');
+                showModal('身分宣告確認', '請選擇你的部落角色：小勇士 (snaw) 或 小織女 (kuyuh)！', '🏹');
+                return;
+            }
+            state.name = nameInput;
+            playSound('success');
+            showScreen('screen-checkin');
+            document.getElementById('game-score-display').classList.remove('hidden');
+        }
+
+        // --- 第一關：心情與編織 ---
+        function selectMood(moodType, colorName) {
+            playSound('click');
+            state.mood = moodType;
+            state.weaveLines = 0;
+            document.getElementById('weave-count').innerText = state.weaveLines;
+
+            if (colorName === 'yellow') {
+                state.moodColor = '#EAB308'; // Tailwind yellow-500
+            } else if (colorName === 'blue') {
+                state.moodColor = '#3B82F6'; // Tailwind blue-500
+            } else if (colorName === 'red') {
+                state.moodColor = '#EF4444'; // Tailwind red-500
+            }
+
+            // 更新選取框視覺效果
+            document.querySelectorAll('.mood-card').forEach(card => {
+                card.classList.remove('border-yellow-400', 'border-blue-400', 'border-red-400', 'shadow-md');
+            });
+            event.currentTarget.classList.add(`border-${colorName}-400`, 'shadow-md');
+
+            // 顯露編織區
+            const container = document.getElementById('weaving-container');
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth' });
+
+            // 重繪畫布
+            initCanvas();
+        }
+
+        // 畫布渲染：祖靈之眼情緒編織
+        let canvas, ctx;
+        function initCanvas() {
+            canvas = document.getElementById('dowriq-canvas');
+            ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製基礎框線（傳統灰色幾何背景）
+            ctx.strokeStyle = '#E5E7EB';
+            ctx.lineWidth = 2;
+            
+            // 繪製外部大菱形
+            ctx.beginPath();
+            ctx.moveTo(120, 10);
+            ctx.lineTo(230, 120);
+            ctx.lineTo(120, 230);
+            ctx.lineTo(10, 120);
+            ctx.closePath();
+            ctx.stroke();
+
+            // 繪製中央小菱形
+            ctx.beginPath();
+            ctx.moveTo(120, 60);
+            ctx.lineTo(180, 120);
+            ctx.lineTo(120, 180);
+            ctx.lineTo(60, 120);
+            ctx.closePath();
+            ctx.stroke();
+        }
+
+        function addWeaveLine() {
+            if (!state.mood) return;
+            playSound('click');
+            state.weaveLines++;
+            state.score += 5;
+            updateScoreUI();
+            document.getElementById('weave-count').innerText = state.weaveLines;
+
+            // 畫布動態繪製情緒絲線
+            ctx.strokeStyle = state.moodColor;
+            ctx.lineWidth = 1.5 + Math.random() * 2;
+
+            // 隨機在菱形骨架內產生編織連線
+            const points = [
+                {x: 120, y: 10},  // 頂點
+                {x: 230, y: 120}, // 右點
+                {x: 120, y: 230}, // 底點
+                {x: 10, y: 120},  // 左點
+                {x: 120, y: 60},  // 內頂
+                {x: 180, y: 120}, // 內右
+                {x: 120, y: 180}, // 內底
+                {x: 60, y: 120}   // 內左
+            ];
+
+            const p1 = points[Math.floor(Math.random() * points.length)];
+            let p2 = points[Math.floor(Math.random() * points.length)];
+            while (p1 === p2) {
+                p2 = points[Math.floor(Math.random() * points.length)];
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-val').innerText = state.score;
+        }
+
+        // --- 第二關：句子組合宣告遊戲 ---
+        function goToSentenceStage() {
+            if (state.weaveLines < 3) {
+                playSound('error');
+                showModal('編織小提醒', '再點擊多織幾條線吧！至少編織 3 條心情絲線，祖靈之眼才能感受到你的誠意喔。', '🧶');
+                return;
+            }
+            playSound('success');
+            showScreen('screen-sentence');
+
+            // 根據第一階段玩家填寫的角色，更新目標公式提示
+            const genderChinese = state.gender === 'snaw' ? '小勇士 (snaw)' : '小織女 (kuyuh)';
+            let moodChinese = '';
+            let moodWord = '';
+            if (state.mood === 'hmawse') {
+                moodChinese = '開心 (hmawse)';
+                moodWord = 'hmawse';
+            } else if (state.mood === 'mskgiyay') {
+                moodChinese = '累累 (mskgiyay)';
+                moodWord = 'mskgiyay';
+            } else if (state.mood === 'msqari') {
+                moodChinese = '火大 (msqari)';
+                moodWord = 'msqari';
+            }
+
+            document.getElementById('formula-name').innerText = state.name;
+            document.getElementById('formula-gender').innerText = genderChinese;
+            document.getElementById('formula-mood').innerText = moodChinese;
+
+            // 定義正確單字與順序
+            // "Yaku o [名字], yaku o [snaw/kuyuh], jiyax ni o yaku o [心情標籤]."
+            state.correctSentence = [
+                'Yaku', 'o', state.name, ',',
+                'yaku', 'o', state.gender, ',',
+                'jiyax', 'ni', 'o', 'yaku', 'o', moodWord
+            ];
+
+            // 生成打散的詞彙庫 (不重複添加特殊標點，直接把目標字打散)
+            resetSentence();
+        }
+
+        function resetSentence() {
+            playSound('click');
+            state.collectedWords = [];
+            renderDropzone();
+
+            // 打散的池子 (加入一些干擾字增加趣味性)
+            let rawPool = [
+                'Yaku', 'o', state.name, 'yaku', 'o', state.gender,
+                'jiyax', 'ni', 'o', 'yaku', 'o', 
+                state.mood === 'hmawse' ? 'hmawse' : (state.mood === 'mskgiyay' ? 'mskgiyay' : 'msqari'),
+                // 逗號直接附著
+                ',', ','
+            ];
+
+            // 加入些許好玩的干擾字，例如反向性別、其他心情
+            const distractorGender = state.gender === 'snaw' ? 'kuyuh' : 'snaw';
+            rawPool.push(distractorGender);
+            rawPool.push('yami'); // 我們
+
+            // 隨機洗牌
+            const shuffledPool = rawPool.sort(() => Math.random() - 0.5);
+
+            // 渲染詞彙卡
+            const poolEl = document.getElementById('word-pool');
+            poolEl.innerHTML = '';
+            shuffledPool.forEach((word, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white border-2 border-gray-200 hover:border-trukuRed px-3 py-2 rounded-lg font-bold text-gray-700 shadow-sm hover:shadow transition-all text-sm md:text-base m-1";
+                btn.innerText = word;
+                btn.onclick = () => selectWord(word, btn);
+                poolEl.appendChild(btn);
+            });
+        }
+
+        function selectWord(word, btnElement) {
+            playSound('click');
+            state.collectedWords.push(word);
+            renderDropzone();
+            // 使該卡片暫時淡出/禁用
+            btnElement.classList.add('opacity-40', 'pointer-events-none');
+        }
+
+        function renderDropzone() {
+            const dropzone = document.getElementById('sentence-dropzone');
+            if (state.collectedWords.length === 0) {
+                dropzone.innerHTML = `<p id="dropzone-placeholder" class="text-gray-400 text-sm">請點擊下方的拼圖詞彙...</p>`;
+                return;
+            }
+
+            dropzone.innerHTML = '';
+            state.collectedWords.forEach((word) => {
+                const span = document.createElement('span');
+                // 給予專屬樣式，名字與性別和心情用不同底色標記
+                let bgStyle = "bg-trukuRed/10 text-trukuRed border-trukuRed/20";
+                if (word === state.name) bgStyle = "bg-blue-100 text-blue-800 border-blue-200";
+                if (word === 'snaw' || word === 'kuyuh') bgStyle = "bg-purple-100 text-purple-800 border-purple-200";
+                if (word === 'hmawse' || word === 'mskgiyay' || word === 'msqari') bgStyle = "bg-yellow-100 text-yellow-800 border-yellow-200";
+
+                span.className = `px-3 py-1.5 border rounded-lg font-bold text-sm md:text-base ${bgStyle}`;
+                span.innerText = word;
+                dropzone.appendChild(span);
+            });
+        }
+
+        function checkSentenceResult() {
+            // 比較玩家拼出來的句子是否符合主幹
+            // 由於標點與干擾字可能造成不同排序，我們採用寬鬆驗證：
+            // 必須包含 'Yaku', 'o', [名字], 'yaku', 'o', [性別], 'jiyax', 'ni', 'o', 'yaku', 'o', [情緒]
+            const checkList = ['Yaku', 'o', state.name, 'yaku', 'o', state.gender, 'jiyax', 'ni', 'o', 'yaku', 'o'];
+            let moodWord = state.mood === 'hmawse' ? 'hmawse' : (state.mood === 'mskgiyay' ? 'mskgiyay' : 'msqari');
+            checkList.push(moodWord);
+
+            // 檢查玩家收集的詞彙中是否包含這幾個關鍵詞，且關鍵位置大致正確
+            let joinedInput = state.collectedWords.join(' ');
+            let targetStringPattern = `Yaku o ${state.name} , yaku o ${state.gender} , jiyax ni o yaku o ${moodWord}`;
+            
+            // 為了容錯，只要重要單字都按照順序排好即可
+            let success = true;
+            let lastIndex = -1;
+            for (let word of checkList) {
+                let currentIndex = state.collectedWords.indexOf(word, lastIndex + 1);
+                if (currentIndex === -1 || currentIndex <= lastIndex) {
+                    success = false;
+                    break;
+                }
+                lastIndex = currentIndex;
+            }
+
+            if (success) {
+                playSound('success');
+                state.score += 30;
+                updateScoreUI();
+                showModal('🌈 太棒了！祖靈聽到了你的宣告', `「${state.name}，你今天是一位充滿力量的 ${state.gender === 'snaw' ? '小勇士' : '小織女'}！」我們準備去關心營地裡的其他夥伴吧。`, '✨');
+                setTimeout(() => {
+                    closeModal();
+                    goToEmpathyStage();
+                }, 2500);
+            } else {
+                playSound('error');
+                showModal('句子排列不完全', '哎呀，句子好像還不夠通順喔！請參考上方公式框，重新檢查單字的順序吧。', '🧐');
+            }
+        }
+
+        // --- 第三關：Uxay 同理心挑戰 ---
+        function goToEmpathyStage() {
+            showScreen('screen-empathy');
+            state.empathyStage = 0;
+            updateEmpathyPartner();
+        }
+
+        function updateEmpathyPartner() {
+            if (state.empathyStage >= partners.length) {
+                // 三關安慰完成，進入結算
+                state.score += 50;
+                updateScoreUI();
+                goToEndStage();
+                return;
+            }
+
+            // 更新進度條
+            document.getElementById('empathy-progress-text').innerText = `${state.empathyStage} / 3`;
+            document.getElementById('empathy-progress-bar').style.width = `${(state.empathyStage / 3) * 100}%`;
+
+            const currentPartner = partners[state.empathyStage];
+            document.getElementById('partner-name').innerText = currentPartner.name;
+            document.getElementById('partner-avatar').innerText = currentPartner.avatar;
+            document.getElementById('partner-trouble').innerText = currentPartner.trouble;
+
+            // 調整背景與頭像邊框
+            const avatarEl = document.getElementById('partner-avatar');
+            if (currentPartner.avatar === '🌋') {
+                avatarEl.className = 'w-24 h-24 rounded-full bg-red-100 flex items-center justify-center text-5xl shadow-md border-4 border-red-400 animate-bounce';
+            } else {
+                avatarEl.className = 'w-24 h-24 rounded-full bg-blue-100 flex items-center justify-center text-5xl shadow-md border-4 border-blue-400';
+            }
+        }
+
+        function giveEmpathyComfort() {
+            playSound('heal');
+            const currentPartner = partners[state.empathyStage];
+            
+            // 顯示療癒成功的溫馨 Modal
+            showModal('💖 療癒成功！', `你溫柔地對 ${currentPartner.name} 說了：\n「Uxay o, isu o Malu su balay!」\n\n對方的${currentPartner.mood}瞬間被你驅散，化作了美麗的彩虹！`, '🌈');
+            
+            state.empathyStage++;
+            
+            setTimeout(() => {
+                closeModal();
+                updateEmpathyPartner();
+            }, 2500);
+        }
+
+        // --- 遊戲結束結算 ---
+        function goToEndStage() {
+            showScreen('screen-end');
+            
+            document.getElementById('end-player-name').innerText = state.name;
+            document.getElementById('end-player-gender').innerText = state.gender === 'snaw' ? 'snaw 🏹 小勇士' : 'kuyuh 🌸 小織女';
+            
+            let moodText = '';
+            if (state.mood === 'hmawse') moodText = '☀️ 太陽臉 (喜悅充滿)';
+            else if (state.mood === 'mskgiyay') moodText = '🌧️ 烏雲臉 (探索脆弱)';
+            else moodText = '🌋 火山臉 (看顧怒火)';
+            
+            document.getElementById('end-player-mood').innerText = moodText;
+            document.getElementById('end-weave-count').innerText = state.weaveLines;
+        }
+
+        function restartGame() {
+            playSound('click');
+            state = {
+                name: '',
+                gender: '',
+                mood: '',
+                moodColor: '#A31D1D',
+                weaveLines: 0,
+                score: 0,
+                empathyStage: 0,
+                collectedWords: [],
+                correctSentence: []
+            };
+            document.getElementById('player-name').value = '';
+            document.querySelectorAll('.gender-btn').forEach(btn => {
+                btn.classList.remove('border-trukuRed', 'bg-red-50/50', 'ring-2', 'ring-trukuRed/20');
+            });
+            document.getElementById('weaving-container').classList.add('hidden');
+            document.getElementById('game-score-display').classList.add('hidden');
+            updateScoreUI();
+            showScreen('screen-welcome');
+        }
+    </script>
+</body>
+</html>
